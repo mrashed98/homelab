@@ -1,7 +1,7 @@
 image:
   repository: ghcr.io/mrashed98/echo-dashboard
   # Exact CI build (commit SHA on echo-dashboard main). Bump deliberately; never :latest here.
-  tag: "sha-08ec543"
+  tag: "sha-a6e7d7b"
   pullPolicy: IfNotPresent
 
 replicaCount: 1
