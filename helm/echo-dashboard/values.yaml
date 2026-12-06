@@ -10,11 +10,12 @@ service:
   type: ClusterIP
   port: 80
 
-# Home network access (https://calls.local).
+# Home network: *.voltafinancials.com resolves to the cluster on the LAN, so the same name works at home
+# (this ingress, Let's Encrypt via DNS-01) and away (Cloudflare Tunnel, see publicHost).
 ingress:
   enabled: true
-  host: calls.local
-  clusterIssuer: homelab-ca-issuer
+  host: calls.voltafinancials.com
+  clusterIssuer: letsencrypt-prod
 
 # Public hostname served by the Cloudflare Tunnel (route set in the Cloudflare dashboard):
 #   calls.voltafinancials.com -> http://echo-dashboard.echo-dashboard.svc.cluster.local:80
