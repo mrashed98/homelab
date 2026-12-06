@@ -36,6 +36,17 @@ spec:
           env:
             - name: RECORDINGS_DIR
               value: /data/recordings
+            - name: PUBLIC_URL
+              value: "https://{{ .Values.publicHost }}"
+            # Same bot and chat as Alertmanager; optional, notifications are off without them.
+            {{- range $k := list "TELEGRAM_BOT_TOKEN" "TELEGRAM_CHAT_ID" }}
+            - name: {{ $k }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.secrets.app }}
+                  key: {{ $k }}
+                  optional: true
+            {{- end }}
             {{- range $k := list "DATABASE_URL" "PHONE_TOKEN" "MCP_TOKEN" "ADMIN_PASSWORD" "SESSION_SECRET" }}
             - name: {{ $k }}
               valueFrom:
