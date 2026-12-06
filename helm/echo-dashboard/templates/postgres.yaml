@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-dashboard-postgres
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None   # headless: the StatefulSet's governing Service
+  selector:
+    app: echo-dashboard-postgres
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: echo-dashboard-postgres
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    # Ready before the API starts: the dashboard migrates at start-up and exits without a database.
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: echo-dashboard-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: echo-dashboard-postgres
+  template:
+    metadata:
+      labels:
+        app: echo-dashboard-postgres
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999   # postgres user in the official image
+        runAsGroup: 999
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: POSTGRES_USER
+              value: echo
+            - name: POSTGRES_DB
+              value: echo
+            - name: POSTGRES_INITDB_ARGS
+              value: --data-checksums
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.postgres }}
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata   # subdir: the volume root has lost+found
+          ports:
+            - name: postgres
+              containerPort: 5432
+          # TCP, not the socket: initdb's temporary server listens on the socket only.
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "echo", "-d", "echo"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "echo", "-d", "echo"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.postgres.storageClass }}
+        resources:
+          requests:
+            storage: {{ .Values.postgres.size }}
+---
+# Only the dashboard may reach the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: echo-dashboard-postgres-ingress
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: echo-dashboard-postgres
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: {{ .Release.Name }}
+      ports:
+        - port: 5432
+          protocol: TCP

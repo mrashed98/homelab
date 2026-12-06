@@ -1,0 +1,63 @@
+image:
+  repository: ghcr.io/mrashed98/echo-dashboard
+  # Exact CI build (commit SHA on echo-dashboard main). Bump deliberately; never :latest here.
+  tag: "sha-6fb2930"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Home network access (https://calls.local).
+ingress:
+  enabled: true
+  host: calls.local
+  clusterIssuer: homelab-ca-issuer
+
+# Public hostname served by the Cloudflare Tunnel (route set in the Cloudflare dashboard):
+#   calls.voltafinancials.com -> http://echo-dashboard.echo-dashboard.svc.cluster.local:80
+publicHost: calls.voltafinancials.com
+
+# Call recordings (WAV) on NFS.
+persistence:
+  storageClass: nfs-hdd
+  size: 20Gi
+  accessMode: ReadWriteOnce
+
+resources:
+  requests:
+    memory: 96Mi
+    cpu: 50m
+  limits:
+    memory: 256Mi
+    cpu: 500m
+
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: node-role.kubernetes.io/worker
+              operator: Exists
+
+# The dashboard's own Postgres (templates/postgres.yaml). Pinned by digest; bump deliberately.
+postgres:
+  image: postgres:17.12@sha256:87c8b42f423b45d5247e6aa8fdb2e7762fec164c68a50fe3eb07e7bfcaf4dbcf
+  storageClass: local-path   # never NFS for a database
+  size: 2Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+
+# Sealed secrets in templates/, written by scripts/seal-echo-dashboard.sh.
+secrets:
+  app: echo-dashboard           # DATABASE_URL, PHONE_TOKEN, MCP_TOKEN, ADMIN_PASSWORD, SESSION_SECRET
+  postgres: echo-dashboard-postgres  # POSTGRES_PASSWORD
+  pull: ghcr-pull               # kubernetes.io/dockerconfigjson

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: echo-dashboard
+description: Echo dashboard, phone API and MCP server for the Mayar phone assistant
+type: application
+version: 0.1.0
+appVersion: "sha-6fb2930"

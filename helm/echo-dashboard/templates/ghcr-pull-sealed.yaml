@@ -1,0 +1,16 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: ghcr-pull
+  namespace: echo-dashboard
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  encryptedData:
+    .dockerconfigjson: AgDNUcinYuKZJj01vRLePlCr4Pd2Gp0qY5EVPaYBeRDFupGB0jw1TNDhr+yJ0q8iRB8902BJrrETd2GyGCPlAkCPkkyNDnTZXQ+CID35jai1hoKa8s+fzVRX+VHSYLk9fb5Y1dePR+zvlPq06+c2HQ05XgKk/F5UDLefetYUy1NQNY5rwbDUf7/q8ebACu4ROxQuVCV7dz0yDI2uwz2hmCOzvySv+xp3MGO+S02jr4b8eKai83o0H4lPPeDPQ1jKGe8dboaGLjQwjWEZPmemO4Tf8lR9rQmzH7ciTBvjz6aZquSFYaR2zf6Bz+qdGaqWL3BqGRjsbOtSaRHQlVk5Gev9S/ECWRLmp3gslma7sn3KGn/sOYzW4P4udKqDZ3D1NfBQJ0LyYHIDYNXjiqYPpvHGZsLdKFJ9Z612uSEin06tYzZb/wEFKflgOPcSyvW30vNY44hucOjdSOCqOGtvOWWS9j0n4jD+JgtJ5scmBj4lHLJHrdrvQ4NXYkDmYE2UYJMOdUF+Czbwda01i7/8j1+oefeP6oZZGL9gjBevARwrQpMoPSKP2X47CtVLzixZ6vu1aIrm9M6gheGjOOSXHPX37W5SFlOsQRnvTdchyNdtTc1gUsYxT/7Xrn0gwrdicXG+7Vq+iSp1CDMEhRRMHdbxqpSnNhOLNDyZq7Hh6ZnyANPakNAhsZQbDqHkA7p7Bdn3z8VIJ+acLefDTujAWsMAib9HdfgksTICRjHZDJwZJTP845zdirG70PR/6Pe2QnFbPmRxJ9XFzWmn7dcoIwENMsJhzZGX9zQewDh0bcHzTn77NxgQYH6LyBawYnZqf75KR6JZtg==
+  template:
+    metadata:
+      name: ghcr-pull
+      namespace: echo-dashboard
+    type: kubernetes.io/dockerconfigjson

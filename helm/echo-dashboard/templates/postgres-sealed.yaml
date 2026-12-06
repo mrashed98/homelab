@@ -1,0 +1,15 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: echo-dashboard-postgres
+  namespace: echo-dashboard
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  encryptedData:
+    POSTGRES_PASSWORD: AgAVHaq/8RnIwk1R9bFiWXQbzJrVL39suOD6t1VujZBOcff0wgUvTVqsriLqNl/hfiE08QgpRqNvyfCKpxhG+jE3nejxvftSbte3Vks0m2uvfANSfN39efZbEomJGkDzoj7c/NjqQLdBd9TYjDqN/+4S38zPAW80D8Q8oTwTKPgWa2Iie/q6bNy2CTdL6KtxACXv00VD+OxVIMN6fC928HyjofqAQUmogF0y1dcs4hQIWLqJlayBI3TAUjXoR9pL9ptc+pkwVOzhLMDWyEmJLwPLAwFzgYL6hReRHk2KiNI4z3f/y2CScRhqGmjKaxtINxgEvJuUgFdzrhAf5kD8UV/YCMlWaaQq/ZfjtINOF3O5zWYELl9GQ+hLwj1iNgGNuit5KVkKZsycWxoclT6z0jfDXpgQOyUWMjeoeAAyqItpEIHo3ECvEm5R+7ZJJQiqMv0fHxKIVtuzIqcLWWRXKZXNRZoLAVpehm/YSeMopcZCUyg/WCB882at2wY2JXExBd5uvTzdLKYlhctFAQ/pIy2EOqa2jdYFDmuAj4crAvS7aXq80NRRu+MYTmQKFruCbg1I/ThkVkDpAIsSRxvXCzhhbpT9dHA0OjGL4ym6SFDY2cAZLdQ7UZ90xL44qTsVEOEtKYvJnJneR5mSV98Yz9pcxFDFnuRSip4XCRl9ZWn+T+lvEFslQ2suPBiYPxPowevpUfZXSkzOBIX9gOdoBAVGeP9JQXfgJ1ASJS5BNXpbVe//G65KWqKUlg6CNVVsZ+k=
+  template:
+    metadata:
+      name: echo-dashboard-postgres
+      namespace: echo-dashboard
