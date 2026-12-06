@@ -4,7 +4,7 @@
 # client credentials in ~/.config/echo-dashboard/prod.env (0600) for the phone, MCP and login.
 #   - echo-dashboard-postgres: POSTGRES_PASSWORD (random)
 #   - echo-dashboard:          DATABASE_URL, PHONE_TOKEN, MCP_TOKEN, ADMIN_PASSWORD, SESSION_SECRET (random)
-#   - ghcr-pull:               copied from the ibg-studio namespace (same read:packages token)
+#   - ghcr-pull:               from the gh CLI token (read:packages)
 # Initial creation only: Postgres learns its password once. Re-run with FORCE=1 only before the
 # first deploy; rotate by hand afterwards.
 set -euo pipefail
@@ -57,10 +57,13 @@ kubectl create secret generic echo-dashboard -n "$ns" --from-env-file="$tmp/app.
   | seal | wave > "$tmp/app-sealed.yaml"
 rm -f "$tmp/app.env"
 
-# Re-seal IBG's pull secret for this namespace (jq drops cluster metadata; nothing printed).
-kubectl -n ibg-studio get secret ghcr-pull -o json \
-  | jq --arg ns "$ns" '{apiVersion, kind, type, data, metadata: {name: .metadata.name, namespace: $ns}}' \
+# Pull secret from the gh CLI token (needs read:packages: gh auth refresh -s read:packages).
+# The ibg-studio pull secret cannot read this package (403). Nothing printed.
+( umask 077; gh auth token > "$tmp/gh-token" )
+kubectl create secret docker-registry ghcr-pull -n "$ns" --docker-server=ghcr.io \
+    --docker-username="$(gh api user --jq .login)" --docker-password="$(< "$tmp/gh-token")" --dry-run=client -o yaml \
   | seal | wave > "$tmp/ghcr-pull-sealed.yaml"
+rm -f "$tmp/gh-token"
 
 mv "$tmp/postgres-sealed.yaml" "$tmp/app-sealed.yaml" "$tmp/ghcr-pull-sealed.yaml" "$out/"
 echo "Wrote $out/{postgres,app,ghcr-pull}-sealed.yaml (encrypted; safe to commit)."
