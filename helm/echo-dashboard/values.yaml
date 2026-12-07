@@ -15,6 +15,9 @@ service:
 ingress:
   enabled: true
   host: calls.voltafinancials.com
+  # Home-only name: the *.voltafinancials.com wildcard points it at the cluster's LAN address, so it skips Cloudflare
+  # (the home ISP cannot reach some Cloudflare addresses). Not reachable from outside; the app's own login still applies.
+  homeHost: calls-home.voltafinancials.com
   clusterIssuer: letsencrypt-prod
 
 # Public hostname served by the Cloudflare Tunnel (route set in the Cloudflare dashboard):
