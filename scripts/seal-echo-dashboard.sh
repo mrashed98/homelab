@@ -58,7 +58,7 @@ kubectl create secret generic echo-dashboard -n "$ns" --from-env-file="$tmp/app.
 rm -f "$tmp/app.env"
 
 # Pull secret from the gh CLI token (needs read:packages: gh auth refresh -s read:packages).
-# The ibg-studio pull secret cannot read this package (403). Nothing printed.
+# Nothing printed.
 ( umask 077; gh auth token > "$tmp/gh-token" )
 kubectl create secret docker-registry ghcr-pull -n "$ns" --docker-server=ghcr.io \
     --docker-username="$(gh api user --jq .login)" --docker-password="$(< "$tmp/gh-token")" --dry-run=client -o yaml \
