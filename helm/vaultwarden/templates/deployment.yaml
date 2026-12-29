@@ -7,6 +7,9 @@ metadata:
     app: {{ .Release.Name }}
 spec:
   replicas: 1
+  # SQLite: the old pod must be gone before a new version migrates the DB.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: {{ .Release.Name }}
