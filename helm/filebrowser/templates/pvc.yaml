@@ -2,8 +2,8 @@
 {{- if and (kindIs "map" $share) $share.enabled }}
 ---
 # Second PV over an export jellyfin/transmission already use. Safe because the
-# export is ReadWriteMany and this claim is consumed read-only; Retain means
-# deleting this chart never touches the media itself.
+# export is ReadWriteMany; Retain means deleting this chart never touches the
+# media itself.
 apiVersion: v1
 kind: PersistentVolume
 metadata:

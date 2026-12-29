@@ -10,13 +10,13 @@ image:
 ingress:
   host: files.voltafinancials.com
 
-# The point of this app is to LOOK at media, not change it. Both shares are
-# mounted read-only at the pod level -- that is the real guarantee, and it holds
-# whatever the app itself thinks it is allowed to do. Flip to false if you ever
-# want to tidy files from the browser.
+# readOnly is enforced at the pod mount, so it holds whatever the app itself
+# thinks it is allowed to do.
 shares:
-  # readOnly is per-share now. Media stays read-only on purpose: this exists to
-  # check that downloads landed, not to reorganise a 500GB library.
+  # Media is writable so new titles can be uploaded from the browser. The app
+  # runs as uid 1000 and owns only the category folders (VOD/English,
+  # Series/Arabic, ...), set by hand on the share. Existing title folders stay
+  # root-owned, so their contents cannot be deleted from here.
   #
   # Deliberately NOT exposing /mnt/pve/BigData or its k3s-shares root as
   # writable. BigData/images holds the VM disks for all three k3s nodes, and
@@ -25,7 +25,7 @@ shares:
   # area instead, and k3s-shares is mounted read-only for visibility.
   media:
     enabled: true
-    readOnly: true
+    readOnly: false
     server: 192.168.68.100
     path: /mnt/pve/BigData/k3s-shares/media
     capacity: 500Gi
