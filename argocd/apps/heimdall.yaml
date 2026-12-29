@@ -63,6 +63,10 @@ spec:
           declared:
             - { realm: homelab, service: postgres, purl: "pkg:generic/postgresql@18.6.0" }
 
+        # Own images are private on GHCR; without this the scan job gets 401.
+        scanImages:
+          dockerConfigSecret: ghcr-pull
+
         ingress:
           enabled: true
           className: traefik
