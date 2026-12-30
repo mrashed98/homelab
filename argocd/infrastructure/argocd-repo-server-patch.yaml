@@ -24,3 +24,11 @@ spec:
             - -c
           args:
             - /bin/cp --update=none /usr/local/bin/argocd /var/run/argocd/argocd && /bin/ln -sf /var/run/argocd/argocd /var/run/argocd/argocd-cmp-server
+      containers:
+        - name: argocd-repo-server
+          env:
+            # Pulling the Bitnami charts over the home connection can take longer
+            # than the default 90s, which leaves postgres/redis as Unknown. Keep
+            # this below the 180s client timeouts in argocd-cmd-params-cm.
+            - name: ARGOCD_EXEC_TIMEOUT
+              value: 170s
