@@ -5,10 +5,19 @@ metadata:
   namespace: {{ .Release.Namespace }}
 data:
   config.yaml: |
-    server:
+    http:
       port: 80
       baseURL: "/"
-      database: /data/database.db
+      # Behind Traefik: take the client IP from X-Forwarded-For, but only when
+      # the peer is in the pod network, so login lockout sees real clients.
+      trustProxyHeaders: true
+      trustedProxies: ["10.42.0.0/16"]
+    server:
+      database:
+        # SQLite, so local-path and not NFS (see values.yaml).
+        path: /db/filebrowser.sqlite
+        # The v1 BoltDB. Read once, while the SQLite file does not exist yet.
+        migrateFrom: /data/database.db
       # Thumbnail cache. Quantum warns below 20GB free, which is why this lives
       # on the NFS PVC and not an emptyDir on a ~20GB node root disk.
       cacheDir: /data/cache
@@ -20,6 +29,8 @@ data:
         - path: /srv/{{ $name }}
           name: {{ $name }}
           config:
+            # Mirrors the pod mount, so the UI hides actions that would fail.
+            readOnly: {{ $share.readOnly }}
             # Without these a new user is created with scopes: [] and the UI
             # is simply empty -- it logs in fine, lists no sources, and gives
             # no hint why. defaultEnabled grants the source to users by

@@ -58,9 +58,8 @@ spec:
                 exit 0
               fi
               echo "initialising database and admin user"
-              /home/filebrowser/filebrowser set \
-                -u "{{ .Values.adminUsername }},$FB_ADMIN_PASSWORD" -a \
-                -c /config/config.yaml
+              printf '%s' "$FB_ADMIN_PASSWORD" | /home/filebrowser/filebrowser \
+                user set "{{ .Values.adminUsername }}" --admin -c /config/config.yaml --password
               touch /data/.admin-initialised
               echo "admin initialised"
           env:
@@ -72,6 +71,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: db
+              mountPath: /db
             - name: config
               mountPath: /config
       containers:
@@ -86,6 +87,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: db
+              mountPath: /db
             - name: config
               mountPath: /config
             {{- range $name, $share := .Values.shares }}
@@ -120,6 +123,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: {{ .Release.Name }}-data
+        - name: db
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-db
         - name: config
           configMap:
             name: {{ .Release.Name }}-config

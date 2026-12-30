@@ -48,3 +48,19 @@ spec:
     requests:
       storage: {{ .Values.data.size }}
   storageClassName: {{ .Values.data.storageClass }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-db
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    # local-path reclaim is Delete: a prune would destroy the DB.
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.db.size }}
+  storageClassName: {{ .Values.db.storageClass }}

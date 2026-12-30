@@ -4,7 +4,7 @@
 image:
   repository: ghcr.io/gtsteffaniak/filebrowser
   # NB: the image tag has no "v" prefix even though the GitHub release does.
-  tag: 1.5.5-stable
+  tag: 2.1.1-stable
   pullPolicy: IfNotPresent
 
 ingress:
@@ -57,7 +57,13 @@ shares:
     path: /mnt/pve/BigData/k3s-shares
     capacity: 500Gi
 
-# Holds the SQLite db and the thumbnail cache. On NFS rather than local-path
+# The SQLite db (users, shares, settings). local-path because SQLite locking is
+# unreliable on NFS; this ties the pod to the node that holds the volume.
+db:
+  storageClass: local-path
+  size: 1Gi
+
+# Holds the thumbnail cache and the v1 database. On NFS rather than local-path
 # because every node root disk is ~20GB and already tight; the NFS export has
 # over a terabyte free, and the cache grows with the size of the library.
 data:
