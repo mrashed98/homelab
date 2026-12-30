@@ -23,7 +23,7 @@
     - name: Install k3s
       ansible.builtin.shell:
         creates: /usr/local/bin/k3s
-        cmd: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.35.12+k3s1 sh -
+        cmd: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -
 
     - name: Wait for the token to be ready
       ansible.builtin.wait_for:
@@ -50,7 +50,7 @@
 
   tasks:
     - name: Join Workers to the cluster
-      ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.35.12+k3s1 sh -
+      ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -
       environment:
         K3S_URL: "https://192.168.68.150:6443"
         K3S_TOKEN: "{{ hostvars['192.168.68.150']['master_token_output']['stdout'] }}"
