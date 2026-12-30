@@ -7,7 +7,7 @@ spec:
   project: default
   sources:
     - repoURL: https://jellyfin.github.io/jellyfin-helm
-      targetRevision: 3.2.0
+      targetRevision: 3.7.0
       chart: jellyfin
       helm:
         values: |
@@ -40,6 +40,9 @@ spec:
             media:
               enabled: true
               existingClaim: jellyfin-media
+              # chart 3.7.0 defaults this to true; Jellyfin deletes items and
+              # saves subtitles here.
+              readOnly: false
           service:
             type: ClusterIP
 
