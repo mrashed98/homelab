@@ -28,15 +28,6 @@ config:
         - Transmission:
             href: https://torrent.voltafinancials.com
             icon: transmission.png
-    - Reading:
-        - CommaFeed:
-            href: https://feed.voltafinancials.com
-            icon: commafeed.png
-            description: RSS reader
-        - Wallabag:
-            href: https://read.voltafinancials.com
-            icon: wallabag.png
-            description: Read-it-later
     - Productivity:
         - Super Productivity:
             href: https://tasks.voltafinancials.com
